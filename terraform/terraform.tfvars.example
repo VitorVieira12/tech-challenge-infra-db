@@ -1,0 +1,21 @@
+aws_region = "us-east-1"
+environment = "production"
+
+# Database Configuration
+db_name              = "tech_challenge"
+db_username          = "admin"
+db_password          = "CHANGE-ME-SecurePassword123!"  # Use AWS Secrets Manager
+db_instance_class    = "db.t3.micro"
+db_allocated_storage = 20
+db_engine_version    = "15.4"
+
+# Backup Configuration
+backup_retention_period = 7
+
+# High Availability
+multi_az = false  # Set to true for production
+
+# Network
+vpc_cidr = "10.0.0.0/16"
+
+
