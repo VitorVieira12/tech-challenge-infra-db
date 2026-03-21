@@ -54,7 +54,7 @@ resource "aws_db_subnet_group" "main" {
 }
 
 resource "aws_db_parameter_group" "tech_challenge" {
-  name   = "tech-challenge-pg15"
+  name   = "tech-challenge-pg15-v2"
   family = "postgres15"
 
   parameter {
