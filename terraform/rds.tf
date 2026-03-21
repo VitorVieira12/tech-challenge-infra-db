@@ -22,22 +22,18 @@ resource "aws_db_instance" "tech_challenge" {
   vpc_security_group_ids = [aws_security_group.rds.id]
   publicly_accessible    = true
 
-  # Backup
-  backup_retention_period = var.backup_retention_period
+  # Backup - free tier allows max 1 day
+  backup_retention_period = 1
   backup_window          = "03:00-04:00"
   maintenance_window     = "sun:04:00-sun:05:00"
-  skip_final_snapshot    = false
-  final_snapshot_identifier = "tech-challenge-db-final-snapshot"
+  skip_final_snapshot    = true
 
   # High Availability
-  multi_az = var.multi_az
+  multi_az = false
 
-  # Monitoring
-  enabled_cloudwatch_logs_exports = ["postgresql", "upgrade"]
-  monitoring_interval             = 60
-  monitoring_role_arn            = aws_iam_role.rds_monitoring.arn
-  performance_insights_enabled    = true
-  performance_insights_retention_period = 7
+  # Monitoring - disabled for free tier
+  monitoring_interval          = 0
+  performance_insights_enabled = false
 
   # Parameters
   parameter_group_name = aws_db_parameter_group.tech_challenge.name
@@ -84,29 +80,6 @@ resource "aws_db_parameter_group" "tech_challenge" {
   tags = {
     Name = "tech-challenge-parameter-group"
   }
-}
-
-# IAM Role for Enhanced Monitoring
-resource "aws_iam_role" "rds_monitoring" {
-  name = "tech-challenge-rds-monitoring-role"
-
-  assume_role_policy = jsonencode({
-    Version = "2012-10-17"
-    Statement = [
-      {
-        Action = "sts:AssumeRole"
-        Effect = "Allow"
-        Principal = {
-          Service = "monitoring.rds.amazonaws.com"
-        }
-      }
-    ]
-  })
-}
-
-resource "aws_iam_role_policy_attachment" "rds_monitoring" {
-  role       = aws_iam_role.rds_monitoring.name
-  policy_arn = "arn:aws:iam::aws:policy/service-role/AmazonRDSEnhancedMonitoringRole"
 }
 
 # CloudWatch Alarms
