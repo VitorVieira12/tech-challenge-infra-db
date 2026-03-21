@@ -5,6 +5,7 @@ on:
     branches: [main]
   pull_request:
     branches: [main]
+  workflow_dispatch:
 
 jobs:
   terraform:
@@ -46,11 +47,17 @@ jobs:
           TF_VAR_db_password: ${{ secrets.DB_PASSWORD }}
 
       - name: Terraform Apply
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
         run: terraform apply -auto-approve tfplan
 
       - name: Output RDS Endpoint
-        if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-        run: terraform output rds_endpoint
-
-
+        if: github.ref == 'refs/heads/main' && (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
+        run: |
+          echo "=========================================="
+          echo "RDS_ENDPOINT=$(terraform output -raw rds_endpoint)"
+          echo "RDS_ADDRESS=$(terraform output -raw rds_address)"
+          echo "RDS_PORT=$(terraform output -raw rds_port)"
+          echo "DB_NAME=$(terraform output -raw rds_database_name)"
+          echo "=========================================="
+          echo "✅ RDS deployed successfully!"
+          echo "DB_HOST value for Lambda/App: $(terraform output -raw rds_address):$(terraform output -raw rds_port)/$(terraform output -raw rds_database_name)"

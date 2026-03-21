@@ -20,7 +20,7 @@ resource "aws_db_instance" "tech_challenge" {
   # Network
   db_subnet_group_name   = aws_db_subnet_group.main.name
   vpc_security_group_ids = [aws_security_group.rds.id]
-  publicly_accessible    = false
+  publicly_accessible    = true
 
   # Backup
   backup_retention_period = var.backup_retention_period
@@ -50,7 +50,7 @@ resource "aws_db_instance" "tech_challenge" {
 
 resource "aws_db_subnet_group" "main" {
   name       = "tech-challenge-db-subnet-group"
-  subnet_ids = aws_subnet.private[*].id
+  subnet_ids = aws_subnet.public[*].id
 
   tags = {
     Name = "tech-challenge-db-subnet-group"
