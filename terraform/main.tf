@@ -9,9 +9,7 @@ terraform {
   }
 
   backend "s3" {
-    bucket = "tech-challenge-terraform-state"
-    key    = "db/terraform.tfstate"
-    region = "eu-west-1"
+    key = "db/terraform.tfstate"
   }
 }
 
